@@ -11,9 +11,18 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq make git curl unzip libssl-dev libplist-dev
           git clone -q --recursive --depth 1 https://github.com/theos/theos.git "$THEOS"
+          curl -sL https://github.com/theos/sdks/archive/refs/heads/master.zip -o /tmp/s.zip
+          unzip -q /tmp/s.zip -d /tmp/s
+          mkdir -p "$THEOS/sdks"
+          cp -R /tmp/s/sdks-master/*.sdk "$THEOS/sdks/"
           mkdir -p "$THEOS/toolchain"
           curl -fsSL https://github.com/theos/toolchain/releases/latest/download/linux-x86_64.tar.gz | tar xz -C "$THEOS/toolchain"
-          ls "$THEOS/makefiles" | head -3
-      - run: bash tweak/build-ci.sh
+          echo "--- theos ---"; ls "$THEOS"
+          echo "--- sdk ---"; ls "$THEOS/sdks"
+      - run: |
+          cd tweak
+          ls -la
+          make -j4 DEBUG=1
+      - run: cp tweak/.theos/obj/debug/HOKKit.dylib . && ls -lh HOKKit.dylib
       - uses: actions/upload-artifact@v4
         with: {name: HOKKit-dylib, path: HOKKit.dylib}
