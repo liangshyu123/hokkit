@@ -22,7 +22,7 @@ jobs:
       - run: |
           cd tweak
           ls -la
-          make -j4 DEBUG=1
+          make -j4 DEBUG=1 TARGET=iphone:clang:latest:14.0
       - run: cp tweak/.theos/obj/debug/HOKKit.dylib . && ls -lh HOKKit.dylib
       - uses: actions/upload-artifact@v4
         with: {name: HOKKit-dylib, path: HOKKit.dylib}
